@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Futuristic To-Do App</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+:root{
+    --bg:#0f172a;
+    --card:rgba(255,255,255,0.08);
+    --text:#fff;
+    --border:rgba(255,255,255,0.15);
+    --shadow:0 8px 32px rgba(0,0,0,.3);
+}
+
+body.light{
+    --bg:#f1f5f9;
+    --card:rgba(255,255,255,.6);
+    --text:#111;
+    --border:rgba(0,0,0,.08);
+    --shadow:0 8px 32px rgba(0,0,0,.1);
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(
+        135deg,
+        #0f172a,
+        #1e293b,
+        #312e81
+    );
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    transition:.4s;
+}
+
+body.light{
+    background:linear-gradient(
+        135deg,
+        #dbeafe,
+        #e0e7ff,
+        #f8fafc
+    );
+}
+
+.container{
+    width:100%;
+    max-width:550px;
+}
+
+.todo-box{
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    background:var(--card);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    border-radius:30px;
+    padding:30px;
+    color:var(--text);
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.header h1{
+    font-size:2rem;
+}
+
+.theme-btn{
+    width:50px;
+    height:50px;
+    border:none;
+    border-radius:50%;
+    cursor:pointer;
+    background:rgba(255,255,255,.15);
+    color:white;
+    font-size:20px;
+    backdrop-filter:blur(10px);
+}
+
+body.light .theme-btn{
+    color:black;
+}
+
+.input-box{
+    display:flex;
+    gap:10px;
+}
+
+.input-box input{
+    flex:1;
+    border:none;
+    outline:none;
+    padding:15px;
+    border-radius:15px;
+    background:rgba(255,255,255,.1);
+    color:var(--text);
+}
+
+.input-box button{
+    border:none;
+    padding:15px 20px;
+    border-radius:15px;
+    cursor:pointer;
+    font-weight:600;
+    background:linear-gradient(
+        135deg,
+        #06b6d4,
+        #8b5cf6
+    );
+    color:white;
+}
+
+.task-list{
+    margin-top:25px;
+}
+
+.task{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px;
+    margin-bottom:12px;
+    border-radius:15px;
+    background:rgba(255,255,255,.08);
+    animation:slide .3s ease;
+}
+
+@keyframes slide{
+    from{
+        opacity:0;
+        transform:translateY(15px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.task-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.task.completed span{
+    text-decoration:line-through;
+    opacity:.6;
+}
+
+.task input[type="checkbox"]{
+    width:20px;
+    height:20px;
+    cursor:pointer;
+}
+
+.delete-btn{
+    border:none;
+    background:#ef4444;
+    color:white;
+    width:35px;
+    height:35px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:18px;
+}
+
+.empty{
+    text-align:center;
+    opacity:.7;
+    margin-top:20px;
+}
+
+@media(max-width:600px){
+
+    .header h1{
+        font-size:1.5rem;
+    }
+
+    .input-box{
+        flex-direction:column;
+    }
+
+    .input-box button{
+        width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="todo-box">
+
+        <div class="header">
+            <h1>🚀 To Do List</h1>
+            <button class="theme-btn" id="themeBtn">🌙</button>
+        </div>
+
+        <div class="input-box">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="Enter a task..."
+            >
+            <button onclick="addTask()">
+                Add
+            </button>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+
+        <p class="empty" id="emptyText">
+            No tasks yet...
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+const taskInput = document.getElementById("taskInput");
+const taskList = document.getElementById("taskList");
+const emptyText = document.getElementById("emptyText");
+const themeBtn = document.getElementById("themeBtn");
+
+let tasks =
+JSON.parse(localStorage.getItem("tasks")) || [];
+
+renderTasks();
+
+function saveTasks(){
+    localStorage.setItem(
+        "tasks",
+        JSON.stringify(tasks)
+    );
+}
+
+function addTask(){
+
+    const text = taskInput.value.trim();
+
+    if(!text) return;
+
+    tasks.push({
+        text,
+        completed:false
+    });
+
+    saveTasks();
+    renderTasks();
+
+    taskInput.value = "";
+}
+
+function renderTasks(){
+
+    taskList.innerHTML = "";
+
+    emptyText.style.display =
+    tasks.length === 0 ? "block" : "none";
+
+    tasks.forEach((task,index)=>{
+
+        const div = document.createElement("div");
+
+        div.className =
+        `task ${task.completed ? "completed" : ""}`;
+
+        div.innerHTML = `
+            <div class="task-left">
+                <input
+                    type="checkbox"
+                    ${task.completed ? "checked" : ""}
+                    onchange="toggleTask(${index})"
+                >
+
+                <span>${task.text}</span>
+            </div>
+
+            <button
+                class="delete-btn"
+                onclick="deleteTask(${index})"
+            >
+                ✕
+            </button>
+        `;
+
+        taskList.appendChild(div);
+
+    });
+}
+
+function toggleTask(index){
+
+    tasks[index].completed =
+    !tasks[index].completed;
+
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(index){
+
+    tasks.splice(index,1);
+
+    saveTasks();
+    renderTasks();
+}
+
+taskInput.addEventListener("keypress",e=>{
+
+    if(e.key==="Enter"){
+        addTask();
+    }
+
+});
+
+const savedTheme =
+localStorage.getItem("theme");
+
+if(savedTheme==="light"){
+    document.body.classList.add("light");
+    themeBtn.textContent="☀️";
+}
+
+themeBtn.addEventListener("click",()=>{
+
+    document.body.classList.toggle("light");
+
+    const isLight =
+    document.body.classList.contains("light");
+
+    localStorage.setItem(
+        "theme",
+        isLight ? "light" : "dark"
+    );
+
+    themeBtn.textContent =
+    isLight ? "☀️" : "🌙";
+
+});
+
+</script>
+
+</body>
+</html>
